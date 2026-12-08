@@ -1,24 +1,15 @@
 pipeline {
     agent any
-
     stages {
-        stage('Hello') {
+        stage('Build and Test') {
             steps {
-                echo 'Hello World'
+                sh 'mvn -B clean test'
             }
         }
-        stage('Test') {
-            agent {
-                docker {
-                    image 'node:22-alpine'
-                    reuseNode true
-                }
-            }
-            steps {
-                sh'''
-                    echo "From ddocker container"
-                '''
-            }
+    }
+    post {
+        always {
+            junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
         }
     }
 }
